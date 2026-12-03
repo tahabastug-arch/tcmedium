@@ -1,6 +1,6 @@
 # tcmedium
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.r-project.org/Licenses/GPL-3)
 
 **Ion-Space Formulation, Inverse LP Optimization, and Stock Planning for Plant Tissue Culture Media**
 
