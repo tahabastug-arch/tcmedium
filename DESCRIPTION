@@ -1,0 +1,34 @@
+Package: tcmedium
+Title: Ion-Space Formulation and Stock Planning for Plant Tissue Culture Media
+Version: 0.0.0.9000
+Authors@R:
+    person(
+      given = "Taha",
+      family = "Ba\u015ftu\u011f",
+      email = "tahabastug@protonmail.com",
+      role = c("aut", "cre"),
+      comment = c(ORCID = "0000-0002-2382-6302")
+    )
+Description: Provides reproducible ion-space formulation, salt-hydrate
+    conversion, linear-programming inverse salt formulation, plant growth
+    regulator molar-mass conversion, and precipitation-safe stock solution
+    planning for plant tissue culture media. Includes verified chemical
+    reference tables for standard basal formulations (MS, B5, N6, WPM, and DKW)
+    with full offline operation.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    lpSolve,
+    stats,
+    utils,
+    cli
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown,
+    ggplot2
+VignetteBuilder: knitr
+Config/testthat/edition: 3

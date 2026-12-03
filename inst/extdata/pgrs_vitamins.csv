@@ -1,0 +1,24 @@
+compound_id,common_name,category,salt_form,cas,mw_g_mol,default_solvent,sterilization,typical_stock_conc,stock_unit,ref_id
+BAP_free,"6-Benzylaminopurine (BAP)",cytokinin,free,1214-39-7,225.25,1N_NaOH_then_water,autoclavable,1,mg/mL,PubChem2026
+TDZ_free,"Thidiazuron (TDZ)",cytokinin,free,51707-55-2,220.25,DMSO,partial_loss,1,mg/mL,PubChem2026
+kinetin_free,"Kinetin",cytokinin,free,525-79-1,215.21,1N_NaOH_then_water,autoclavable,1,mg/mL,PubChem2026
+trans_zeatin_free,"trans-Zeatin",cytokinin,free,1637-39-4,219.24,1N_NaOH_then_water,filter_0.22um,1,mg/mL,PubChem2026
+2iP_free,"2-Isopentenyladenine (2iP)",cytokinin,free,2365-40-4,203.24,1N_NaOH_then_water,partial_loss,1,mg/mL,PubChem2026
+meta_topolin_free,"meta-Topolin",cytokinin,free,75737-38-1,241.25,1N_NaOH_then_water,autoclavable,1,mg/mL,PubChem2026
+NAA_free,"1-Naphthaleneacetic acid (NAA)",auxin,free,86-87-3,186.21,1N_NaOH_or_EtOH_then_water,autoclavable,1,mg/mL,PubChem2026
+NAA_K,"Potassium 1-naphthaleneacetate (K-NAA)",auxin,K,15165-79-4,224.30,water,autoclavable,1,mg/mL,PubChem2026
+24D_free,"2,4-Dichlorophenoxyacetic acid (2,4-D)",auxin,free,94-75-7,221.03,EtOH_or_1N_NaOH_then_water,autoclavable,1,mg/mL,PubChem2026
+24D_Na,"Sodium 2,4-dichlorophenoxyacetate (Na-2,4-D)",auxin,Na,2702-72-9,243.02,water,autoclavable,1,mg/mL,PubChem2026
+IBA_free,"Indole-3-butyric acid (IBA)",auxin,free,133-32-4,203.24,EtOH_or_1N_NaOH_then_water,partial_loss,1,mg/mL,PubChem2026
+IBA_K,"Potassium indole-3-butyrate (K-IBA)",auxin,K,60096-23-3,241.33,water,partial_loss,1,mg/mL,PubChem2026
+IAA_free,"Indole-3-acetic acid (IAA)",auxin,free,87-51-4,175.18,EtOH_or_1N_NaOH_then_water,filter_0.22um,1,mg/mL,PubChem2026
+IAA_K,"Potassium indole-3-acetate (K-IAA)",auxin,K,2338-19-4,213.27,water,filter_0.22um,1,mg/mL,PubChem2026
+picloram_free,"Picloram",auxin,free,1918-02-1,241.46,1N_NaOH_or_DMSO_then_water,autoclavable,1,mg/mL,PubChem2026
+dicamba_free,"Dicamba",auxin,free,1918-00-9,221.03,EtOH_or_1N_NaOH_then_water,autoclavable,1,mg/mL,PubChem2026
+GA3_free,"Gibberellic acid (GA3)",gibberellin,free,77-06-5,346.37,EtOH_then_water,filter_0.22um,1,mg/mL,PubChem2026
+ABA_free,"(+)-Abscisic acid (ABA)",abscisic_acid,free,21293-29-8,264.32,1N_NaOH_or_EtOH_then_water,filter_0.22um,1,mg/mL,PubChem2026
+myo_inositol,"myo-Inositol",organic,free,87-89-8,180.16,water,autoclavable,10,mg/mL,PubChem2026
+thiamine_HCl,"Thiamine hydrochloride (Vitamin B1)",vitamin,HCl,67-03-8,337.27,water,partial_loss,1,mg/mL,PubChem2026
+nicotinic_acid,"Nicotinic acid (Vitamin B3)",vitamin,free,59-67-6,123.11,water,autoclavable,1,mg/mL,PubChem2026
+pyridoxine_HCl,"Pyridoxine hydrochloride (Vitamin B6)",vitamin,HCl,58-56-0,205.64,water,autoclavable,1,mg/mL,PubChem2026
+glycine,"Glycine",organic,free,56-40-6,75.07,water,autoclavable,2,mg/mL,PubChem2026
