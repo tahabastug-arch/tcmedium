@@ -1,4 +1,4 @@
-test_that("run_app validates arguments and creates a valid shiny.appobj", {
+test_that("run_app validates arguments, labels, and creates a valid shiny.appobj", {
   expect_error(run_app(launch.browser = "yes"))
   expect_error(run_app(launch.browser = NA))
 
@@ -14,6 +14,11 @@ test_that("run_app validates arguments and creates a valid shiny.appobj", {
   expect_true(all(nzchar(unlist(lbl_tr))))
   expect_false(any(grepl("besiyeri", unlist(lbl_tr), ignore.case = TRUE)))
 
+  expect_identical(unname(.tc_basal_choices("en")), c("MS", "B5", "N6", "WPM", "DKW"))
+  expect_identical(unname(.tc_basal_choices("tr")), c("MS", "B5", "N6", "WPM", "DKW"))
+  expect_true(grepl("0.22 um", .tc_pretty_steril("filter_0.22um", "tr"), fixed = TRUE))
+  expect_true(grepl("su", .tc_pretty_solvent("1N_NaOH_then_water", "tr"), fixed = TRUE))
+
   skip_if_not_installed("shiny")
   app <- .tc_create_shiny_app()
   expect_s3_class(app, "shiny.appobj")
@@ -23,7 +28,7 @@ test_that("run_app validates arguments and creates a valid shiny.appobj", {
   expect_true(is.function(srv))
 })
 
-test_that("run_app server reactives handle NA inputs, hydrate guard, EN/TR switch, and downloads", {
+test_that("run_app server reactives handle NA inputs, hydrate feedback, LP charge, EN/TR switch, and downloads", {
   skip_if_not_installed("shiny")
   app <- .tc_create_shiny_app()
 
@@ -34,6 +39,7 @@ test_that("run_app server reactives handle NA inputs, hydrate guard, EN/TR switc
       basal_strength = 1,
       basal_volume = 1,
       basal_sucrose = 30,
+      basal_plot_scope = "macro",
       swap_mn = TRUE,
       swap_ca = TRUE,
       swap_mg = FALSE,
@@ -59,27 +65,56 @@ test_that("run_app server reactives handle NA inputs, hydrate guard, EN/TR switc
     expect_equal(plan$stock_factors[["macro"]], 10)
     expect_equal(plan$stock_volume_ml, 1000)
 
-    # B5 has MnSO4_H2O (not MnSO4_4H2O), so swap_mn is ignored cleanly
+    # B5 has MnSO4_H2O (not MnSO4_4H2O), so swap_mn is skipped cleanly and reported in UI
     rec <- active_recipe()
     expect_equal(nrow(rec$hydrate_swaps), 1L)
     expect_equal(rec$hydrate_swaps$from_salt[[1L]], "CaCl2_2H2O")
+    hyd_html <- as.character(output$hydrate_status_ui$html)
+    expect_true(grepl("CaCl2_anhydrous", hyd_html, fixed = TRUE))
+    expect_true(grepl("MnSO4.4H2O", hyd_html, fixed = TRUE))
+
+    # Active context bar and KPI cards render cleanly
+    ctx_html <- as.character(output$active_ctx_bar$html)
+    expect_true(grepl("B5", ctx_html, fixed = TRUE))
+    expect_true(grepl("GA3_free", ctx_html, fixed = TRUE))
+    kpi_html <- as.character(output$basal_kpi_ui$html)
+    expect_true(grepl("26.76 mM", kpi_html, fixed = TRUE))
+
+    # Electroneutral LP target badge & exact status KPI
+    badge_html <- as.character(output$lp_charge_badge_ui$html)
+    expect_true(grepl("0.00 mEq/L", badge_html, fixed = TRUE))
+    lp_kpi_html <- as.character(output$lp_kpi_ui$html)
+    expect_true(grepl("EXACT", lp_kpi_html, fixed = TRUE))
+
+    # Unbalanced LP target triggers warning badge and infeasible guidance banner
+    session$setInputs(lp_Cl = 0)
+    unbal_html <- as.character(output$lp_charge_badge_ui$html)
+    expect_true(grepl("Na_Cl", unbal_html, fixed = TRUE))
+    infeas_html <- as.character(output$lp_infeas_alert_ui$html)
+    expect_true(grepl("Na_Cl", infeas_html, fixed = TRUE))
+
+    # One-click preset loader triggers without error
+    expect_no_error(session$setInputs(lp_load_basal = 1))
 
     # EN methods output
     en_txt <- output$methods_text_out
     expect_true(grepl("Gamborg et al., 1968", en_txt, fixed = TRUE))
 
-    # Switch to Turkish and verify localized summary + methods output
-    session$setInputs(app_lang = "tr")
-    expect_true(grepl("Toplam N:", output$basal_summary_txt, fixed = TRUE))
-    expect_true(grepl("Durum: exact", output$lp_status_txt, fixed = TRUE))
+    # Switch to Turkish and verify localized KPI, tables, and methods output
+    session$setInputs(app_lang = "tr", lp_Cl = 4.75)
+    expect_true(grepl("Toplam Azot", as.character(output$basal_kpi_ui$html), fixed = TRUE))
     expect_true(grepl("besin ortam", output$methods_text_out, fixed = TRUE))
+    expect_true(grepl("Tart", as.character(output$stock_weighing_table), fixed = TRUE))
 
-    # Bench sheet downloads produce valid non-empty content
+    # All three downloads produce valid non-empty content
     md_path <- output$dl_bench_md
     csv_path <- output$dl_bench_csv
+    txt_path <- output$dl_methods_txt
     expect_true(file.exists(md_path))
     expect_true(file.exists(csv_path))
+    expect_true(file.exists(txt_path))
     expect_true(any(grepl("# tcmedium bench sheet", readLines(md_path), fixed = TRUE)))
     expect_true(any(grepl("bottle_notes", readLines(csv_path), fixed = TRUE)))
+    expect_true(any(grepl("Gamborg", readLines(txt_path), fixed = TRUE)))
   })
 })

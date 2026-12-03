@@ -97,4 +97,4 @@ citation("tcmedium")
 
 ## Validation & License
 
-`tcmedium` v0.1.0 passes `R CMD check --as-cran` with **0 errors and 0 warnings** across **655 automated unit tests**, verifying inverse LP round-trip accuracy (`<= 7.11e-15 mM`) across all five standard basal media (`MS`, `B5`, `N6`, `WPM`, and `DKW`), molar-invariant hydrate conversions, solubility-guarded stock planning, S3 plotting, bilingual EN/TR methods text generation, and the optional Shiny app. Released under the **GNU General Public License v3.0 (GPL >= 3)**.
+`tcmedium` v0.1.0 passes `R CMD check --as-cran` with **0 errors and 0 warnings** across **671 automated unit tests**, verifying inverse LP round-trip accuracy (`<= 7.11e-15 mM`) across all five standard basal media (`MS`, `B5`, `N6`, `WPM`, and `DKW`), molar-invariant hydrate conversions, solubility-guarded stock planning, S3 plotting, bilingual EN/TR methods text generation, and the optional Shiny app. Released under the **GNU General Public License v3.0 (GPL >= 3)**.
