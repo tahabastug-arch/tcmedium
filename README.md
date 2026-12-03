@@ -1,5 +1,6 @@
 # tcmedium
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24797821.svg)](https://doi.org/10.5281/zenodo.24797821)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.r-project.org/Licenses/GPL-3)
 
 **Ion-Space Formulation, Inverse LP Optimization, and Stock Planning for Plant Tissue Culture Media**
@@ -89,11 +90,11 @@ Full ion profiles (`include_micro_counterions = TRUE`, closed salt-dissociation 
 
 ## Citation
 
-To cite `tcmedium` in publications, run:
+If you use `tcmedium` in published research, please cite:
 
-```r
-citation("tcmedium")
-```
+> Bastug, T. (2026). *tcmedium: Ion-Space Formulation and Stock Planning for Plant Tissue Culture Media* (Version 0.1.0). Zenodo. https://doi.org/10.5281/zenodo.24797821
+
+To cite all versions (resolving always to the latest release), use the concept DOI: https://doi.org/10.5281/zenodo.24797820. You can also retrieve the BibTeX entry directly in R via `citation("tcmedium")`.
 
 ## Validation & License
 
