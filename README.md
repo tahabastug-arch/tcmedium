@@ -75,4 +75,4 @@ citation("tcmedium")
 
 ## License
 
-MIT License (c) 2026 Taha Baştuğ. See the `LICENSE` file for details.
+GNU General Public License v3.0 or later (`GPL (>= 3)`), Copyright (c) 2026 Taha Baştuğ.

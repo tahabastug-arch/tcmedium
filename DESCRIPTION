@@ -18,7 +18,7 @@ Description: Reproducible ion-space formulation, salt-hydrate conversion,
     inverse ion-space recipe modeling following Niedz (2016)
     <doi:10.1371/journal.pone.0166025>, with verified offline chemical tables
     for MS, B5, N6, WPM, and DKW media.
-License: MIT + file LICENSE
+License: GPL (>= 3)
 URL: https://github.com/tahabastug-arch/tcmedium
 BugReports: https://github.com/tahabastug-arch/tcmedium/issues
 Encoding: UTF-8
