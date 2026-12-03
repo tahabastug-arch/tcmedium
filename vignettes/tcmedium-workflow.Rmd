@@ -1,0 +1,376 @@
+---
+title: "Ion-Space Formulation and Stock Planning with tcmedium"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ion-Space Formulation and Stock Planning with tcmedium}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6.5,
+  fig.height = 3.8
+)
+library(tcmedium)
+```
+
+## Overview
+
+Plant tissue culture media are traditionally specified as lists of inorganic
+salts in `mg/L`, yet plant cells experience dissolved ions (`mM`), ionic
+strength, and osmotic potential rather than dry salt formulas. Salt-based
+specifications introduce three routine sources of error:
+
+1. **Hydrate substitutions** (for example `MnSO4.4H2O` vs `MnSO4.H2O` or
+   `CaCl2.2H2O` vs anhydrous `CaCl2`) change the required mass per litre for
+   the same molar concentration.
+2. **Ion confounding** (Niedz & Evens, 2006; Niedz, 2016) occurs because
+   adjusting a single salt alters at least two ions simultaneously.
+3. **Stock-solution precipitation and thermal degradation** arise when `Ca2+`
+   is mixed with `SO4^2-`/`H2PO4-`, when high stock factors exceed aqueous
+   solubility limits, or when heat-labile plant growth regulators (PGRs) are
+   autoclaved.
+
+`tcmedium` addresses these steps offline using verified chemical reference
+tables for five classical basal media (`MS`, `B5`, `N6`, `WPM`, and `DKW`).
+
+---
+
+## Scenario 1: Five Standard Basal Media and Hydrate Invariance
+
+### Comparing macro-ion profiles across basal media
+
+We construct all five basal media with `medium_recipe()` and convert each to
+its full ion profile (including micro and iron-chelate counter-ions) with
+`salt_to_ions()`.
+
+```{r scenario1-compare-five}
+media_ids <- c("MS", "B5", "N6", "WPM", "DKW")
+
+summary_rows <- lapply(media_ids, function(mid) {
+  prof <- salt_to_ions(medium_recipe(mid))
+  ions <- setNames(prof$ions$total_mM, prof$ions$ion)
+  m <- prof$summary_metrics
+  data.frame(
+    Medium = mid,
+    NO3 = round(ions[["NO3"]], 2),
+    NH4 = round(ions[["NH4"]], 2),
+    Total_N = round(m$total_N_mM, 2),
+    NO3_NH4 = round(m$no3_nh4_ratio, 2),
+    K = round(ions[["K"]], 2),
+    Ca = round(ions[["Ca"]], 2),
+    Mg = round(ions[["Mg"]], 2),
+    SO4 = round(ions[["SO4"]], 2),
+    H2PO4 = round(ions[["H2PO4"]], 2),
+    Cl = round(ions[["Cl"]], 2),
+    I_mM = round(m$ionic_strength_mM, 1),
+    Osm_mOsm = round(m$ionic_osmolarity_mOsm_l, 1),
+    stringsAsFactors = FALSE
+  )
+})
+
+media_summary <- do.call(rbind, summary_rows)
+knitr::kable(
+  media_summary,
+  caption = "Macro-ion concentrations (mM), ionic strength (mM), and ionic osmolarity (mOsm/L) across five basal media."
+)
+```
+
+For pairwise inspection, `compare_media()` computes ion-level differences and
+fold changes, or aligns recipes in salt space while flagging hydrate
+substitutions within the same anhydrous family:
+
+```{r scenario1-pairwise}
+cmp_ms_b5 <- compare_media("MS", "B5", by = "ions")
+knitr::kable(
+  head(cmp_ms_b5$table[, c("ion", "a_mM", "b_mM", "diff_b_minus_a_mM", "fold_change_b_over_a")], 8),
+  digits = 2,
+  caption = "Pairwise macro-ion comparison between MS (a) and B5 (b)."
+)
+
+cmp_ms_wpm_salts <- compare_media("MS", "WPM", by = "salts")
+hyd_rows <- cmp_ms_wpm_salts$table[
+  nzchar(cmp_ms_wpm_salts$table$hydrate_note),
+  c("component_id", "a_mg_l", "b_mg_l", "hydrate_note")
+]
+knitr::kable(
+  hyd_rows,
+  row.names = FALSE,
+  caption = "Hydrate differences flagged between MS (a) and WPM (b) in salt space."
+)
+```
+
+When `ggplot2` is available, the nitrogen partitioning across the five basal
+media can be visualized directly:
+
+```{r scenario1-plot, fig.alt = "Grouped bar chart comparing NO3 and NH4 concentrations in mM across MS, B5, N6, WPM, and DKW media."}
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  n_df <- data.frame(
+    Medium = factor(rep(media_summary$Medium, 2), levels = media_ids),
+    Species = factor(rep(c("NO3-", "NH4+"), each = nrow(media_summary)),
+                     levels = c("NO3-", "NH4+")),
+    mM = c(media_summary$NO3, media_summary$NH4)
+  )
+  ggplot2::ggplot(n_df, ggplot2::aes(x = Medium, y = mM, fill = Species)) +
+    ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.72), width = 0.65) +
+    ggplot2::labs(
+      title = "Nitrogen Ion Partitioning Across Basal Media",
+      x = "Basal medium",
+      y = "Concentration (mM)",
+      fill = "Ion"
+    ) +
+    ggplot2::theme_minimal(base_size = 11)
+}
+```
+
+### Proof of hydrate invariance in MS medium
+
+Original Murashige & Skoog (1962) specifies `MnSO4.4H2O` (`22.3 mg/L`) and
+`CaCl2.2H2O` (`440 mg/L`), whereas modern reagents are often supplied as
+`MnSO4.H2O` and anhydrous `CaCl2`. Passing `hydrates` to `medium_recipe()`
+recomputes salt masses by exact molar-mass ratio while leaving every dissolved
+ion concentration unchanged:
+
+```{r scenario1-hydrates}
+ms_orig <- medium_recipe("MS")
+ms_swap <- medium_recipe(
+  "MS",
+  hydrates = c(
+    MnSO4_4H2O = "MnSO4_H2O",
+    CaCl2_2H2O = "CaCl2_anhydrous"
+  )
+)
+
+knitr::kable(
+  ms_swap$hydrate_swaps,
+  digits = 4,
+  caption = "Mass adjustments for molar-equivalent hydrate swaps in MS."
+)
+
+prof_orig <- salt_to_ions(ms_orig)
+prof_swap <- salt_to_ions(ms_swap)
+max_ion_diff <- max(abs(prof_orig$ions$total_mM - prof_swap$ions$total_mM))
+cat(sprintf("Maximum absolute ion difference across all 18 ions: %.2e mM\n", max_ion_diff))
+```
+
+Both salt masses drop by roughly 24%, yet the ion profile is identical to
+machine precision (`0` mM drift).
+
+---
+
+## Scenario 2: Ion-Space Decoupling and Inverse Linear Programming
+
+### Exact formulation at fixed total nitrogen (`mode = "exact"`)
+
+Suppose we want to test two `NO3-:NH4+` ratios (`2:1` vs `1:1`) at a fixed
+total nitrogen concentration of `60 mM` while keeping `K+` (`20 mM`), `Ca2+`
+(`3 mM`), `Mg2+` (`1.5 mM`), `H2PO4-` (`1.25 mM`), and `Cl-` (`4.75 mM`)
+strictly constant. Raising `NH4+` from `20` to `30 mM` while lowering `NO3-`
+from `40` to `30 mM` increases net positive charge by `20 mEq/L`, which we
+offset explicitly with `+10 mM SO4^2-` (`SO4 = 11.5 mM`).
+
+```{r scenario2-exact}
+target_2to1 <- c(
+  NO3 = 40, NH4 = 20, K = 20, Ca = 3,
+  Mg = 1.5, SO4 = 1.5, H2PO4 = 1.25, Cl = 4.75
+)
+target_1to1 <- c(
+  NO3 = 30, NH4 = 30, K = 20, Ca = 3,
+  Mg = 1.5, SO4 = 11.5, H2PO4 = 1.25, Cl = 4.75
+)
+
+sol_2to1 <- solve_ion_recipe(target_2to1, mode = "exact")
+sol_1to1 <- solve_ion_recipe(target_1to1, mode = "exact")
+
+cat(sprintf(
+  "2:1 ratio -> status: %s | max residual: %.2e mM | total macro salt: %.2f mg/L\n",
+  sol_2to1$status, sol_2to1$diagnostics$max_abs_residual_mM,
+  sol_2to1$diagnostics$total_salt_mg_l
+))
+cat(sprintf(
+  "1:1 ratio -> status: %s | max residual: %.2e mM | total macro salt: %.2f mg/L\n",
+  sol_1to1$status, sol_1to1$diagnostics$max_abs_residual_mM,
+  sol_1to1$diagnostics$total_salt_mg_l
+))
+
+knitr::kable(
+  sol_1to1$salts,
+  digits = 3,
+  caption = "Exact LP salt recipe for the 1:1 NO3:NH4 target (60 mM total N)."
+)
+```
+
+Notice that `solve_ion_recipe()` automatically introduces `(NH4)2SO4`
+(`1321.4 mg/L`) and halves `NH4NO3` (`800.4 mg/L`) while keeping `KNO3`,
+`CaCl2.2H2O`, `MgSO4.7H2O`, `KH2PO4`, and `Ca(NO3)2.4H2O` identical between
+the two treatments.
+
+### Charge balancing and constrained salt pools (`mode = "closest"`)
+
+Now consider a high-nitrate target (`NO3 = 45 mM`, `NH4 = 15 mM`, `3:1` ratio)
+where the user specifies the major nutrients without calculating a counter-ion
+for charge neutrality. The raw vector carries a `-5.25 mEq/L` anion excess:
+
+```{r scenario2-closest}
+target_3to1_raw <- c(
+  NO3 = 45, NH4 = 15, K = 20, Ca = 3,
+  Mg = 1.5, SO4 = 1.5, H2PO4 = 1.25
+)
+
+# With the default 14-salt pool, Na_Cl charge balancing adds 5.25 mM Na+ (via NaNO3)
+sol_3to1_bal <- suppressWarnings(
+  solve_ion_recipe(target_3to1_raw, mode = "exact", balance_charge = "Na_Cl")
+)
+cat(sprintf(
+  "Default pool + Na_Cl -> status: %s | adjustment: +%.2f mM %s | max residual: %.2e mM\n",
+  sol_3to1_bal$status,
+  sol_3to1_bal$diagnostics$charge_adjustment_mM,
+  sol_3to1_bal$diagnostics$charge_adjustment_ion,
+  sol_3to1_bal$diagnostics$max_abs_residual_mM
+))
+
+# Now restrict the bench inventory to the 5 classical MS macro salts only
+ms5_pool <- c("NH4NO3", "KNO3", "CaCl2_2H2O", "MgSO4_7H2O", "KH2PO4")
+sol_3to1_infeas <- suppressWarnings(
+  solve_ion_recipe(target_3to1_raw, allowed_salts = ms5_pool,
+                   mode = "exact", balance_charge = "Na_Cl")
+)
+cat(sprintf("Restricted 5-salt pool (exact mode) -> status: %s\n", sol_3to1_infeas$status))
+
+# Use closest mode with higher weights on Ca and H2PO4 to protect limiting nutrients
+sol_3to1_closest <- suppressWarnings(
+  solve_ion_recipe(
+    target_3to1_raw,
+    allowed_salts = ms5_pool,
+    mode = "closest",
+    balance_charge = "Na_Cl",
+    ion_weights = c(Ca = 5, H2PO4 = 5)
+  )
+)
+cat(sprintf(
+  "Restricted 5-salt pool (closest mode) -> status: %s | L1 residual: %.2f mM | uncovered: %s\n",
+  sol_3to1_closest$status,
+  sol_3to1_closest$diagnostics$l1_residual_mM,
+  paste(sol_3to1_closest$diagnostics$uncovered_ions, collapse = ", ")
+))
+
+knitr::kable(
+  sol_3to1_closest$ion_fit[, c("ion", "target_balanced_mM", "achieved_mM", "residual_mM")],
+  digits = 3,
+  caption = "Weighted L1 ion fit under the restricted 5-salt MS macro pool."
+)
+```
+
+Because `ms5_pool` contains neither a sodium salt nor `Ca(NO3)2`, the solver
+reports `Na` as uncovered and explicitly shows the unavoidable `Cl-` and `NO3-`
+trade-offs while meeting `NH4+`, `K+`, `Ca2+`, `Mg2+`, `SO4^2-`, and `H2PO4-`.
+
+---
+
+## Scenario 3: PGR Salt Forms, Solubility-Guarded Stock Planning, and Bench Sheet
+
+### PGR free-acid vs potassium-salt conversion
+
+Protocols often report PGRs in `mg/L` without distinguishing free acid from
+water-soluble `K` or `Na` salts. For indole-3-butyric acid (`IBA`), `IBA_free`
+(`MW = 203.24 g/mol`) and `IBA_K` (`MW = 241.33 g/mol`) differ in molar
+concentration by 18.7% at identical mass:
+
+```{r scenario3-pgr}
+iba_free <- pgr_convert("IBA", 1, from = "mg/L", to = "uM", salt_form = "free")
+iba_k    <- pgr_convert("IBA", 1, from = "mg/L", to = "uM", salt_form = "K",
+                        stock_conc = 1, stock_unit = "mg/mL", target_volume_ml = 1000)
+ga3      <- pgr_convert("GA3_free", 1, from = "mg/L", to = "uM",
+                        stock_conc = 1, stock_unit = "mg/mL", target_volume_ml = 1000)
+
+pgr_tbl <- data.frame(
+  Compound = c(iba_free$compound_id, iba_k$compound_id, ga3$compound_id),
+  MW_g_mol = c(iba_free$mw_g_mol, iba_k$mw_g_mol, ga3$mw_g_mol),
+  uM_at_1mg_L = round(c(iba_free$table$uM, iba_k$table$uM, ga3$table$uM), 3),
+  Solvent = c(iba_free$default_solvent, iba_k$default_solvent, ga3$default_solvent),
+  Sterilization = c(iba_free$sterilization, iba_k$sterilization, ga3$sterilization),
+  stringsAsFactors = FALSE
+)
+knitr::kable(
+  pgr_tbl,
+  caption = "Molecular-weight, solvent, and sterilization properties of IBA forms and GA3."
+)
+```
+
+### DKW stock planning: `K2SO4` solubility guard and bottle separation
+
+`DKW` medium contains `1559 mg/L` of `K2SO4`, whose 20 C aqueous solubility is
+`111 g/L` (70% safety threshold = `77.7 g/L`). Requesting a `50x` macro stock
+requires `77.95 g/L` of `K2SO4`, which breaches the 70% threshold and triggers
+an automatic `49x` safe-factor recommendation:
+
+```{r scenario3-stock}
+dkw_recipe <- medium_recipe(
+  "DKW",
+  volume_l = 1,
+  pgrs = data.frame(
+    compound_id = c("IBA_K", "GA3_free"),
+    value = c(5, 1),
+    unit = c("uM", "mg/L"),
+    stringsAsFactors = FALSE
+  ),
+  sucrose_g_l = 30
+)
+
+plan_50x <- suppressWarnings(
+  stock_plan(dkw_recipe, stock_factors = c(macro = 50, iron = 100, micro = 100, vitamin = 100))
+)
+cat(paste(plan_50x$warnings, collapse = "\n"), "\n")
+
+plan_49x <- suppressWarnings(
+  stock_plan(dkw_recipe, stock_factors = c(macro = 49, iron = 100, micro = 100, vitamin = 100))
+)
+cat(sprintf("All bottles within 70%% solubility limit at 49x: %s\n",
+            all(plan_49x$bottles$solubility_ok)))
+```
+
+Inspecting `plan_49x$bottles` confirms that `Ca2+` salts (`Macro_A_Ca`) are
+isolated from `SO4^2-`/`H2PO4-` salts (`Macro_B_SO4_PO4`), iron chelate is
+assigned an amber light-protected bottle, and heat-labile additives are routed
+to `post_autoclave`:
+
+```{r scenario3-tables}
+knitr::kable(
+  plan_49x$bottles[, c("bottle_id", "stock_factor_x", "aliquot_ml_for_recipe",
+                       "storage", "solubility_ok")],
+  digits = 2,
+  caption = "Precipitation-safe pre-autoclave stock bottles for DKW (49x macro)."
+)
+
+knitr::kable(
+  plan_49x$post_autoclave[, c("component_id", "sterilization", "mg_for_recipe",
+                              "default_solvent", "aliquot_ul_for_recipe")],
+  digits = 2,
+  caption = "Post-autoclave additions separated by sterilization requirement."
+)
+```
+
+### Exporting a bench sheet
+
+`export_bench_sheet()` renders the validated stock plan as Markdown, CSV, or
+plain text without writing temporary files:
+
+```{r scenario3-export}
+md_sheet <- export_bench_sheet(plan_49x, format = "markdown", include_notes = TRUE)
+cat(paste(head(strsplit(md_sheet, "\n", fixed = TRUE)[[1]], 22), collapse = "\n"), "\n")
+```
+
+---
+
+## References
+
+- Chu, C.-C., Wang, C.-C., Sun, C.-S., Hsu, C., Yin, K.-C., Chu, C.-Y., & Bi, F.-Y. (1975). Establishment of an efficient medium for anther culture of rice through comparative experiments on the nitrogen sources. *Scientia Sinica*, 18(5), 659-668.
+- Driver, J. A., & Kuniyuki, A. H. (1984). In Vitro Propagation of Paradox Walnut Rootstock. *HortScience*, 19(4), 507-509. doi:10.21273/hortsci.19.4.507
+- Gamborg, O. L., Miller, R. A., & Ojima, K. (1968). Nutrient requirements of suspension cultures of soybean root cells. *Experimental Cell Research*, 50(1), 151-158. doi:10.1016/0014-4827(68)90403-5
+- Lloyd, G., & McCown, B. (1980). Commercially-feasible micropropagation of mountain laurel, *Kalmia latifolia*, by use of shoot-tip culture. *Combined Proceedings, International Plant Propagators' Society*, 30, 421-427.
+- Murashige, T., & Skoog, F. (1962). A Revised Medium for Rapid Growth and Bio Assays with Tobacco Tissue Cultures. *Physiologia Plantarum*, 15(3), 473-497. doi:10.1111/j.1399-3054.1962.tb08052.x
+- Niedz, R. P., & Evens, T. J. (2006). A solution to the problem of ion confounding in experimental biology. *Nature Methods*, 3(6), 417. doi:10.1038/nmeth0606-417
+- Niedz, R. P. (2016). ARS-Media for Excel: A Spreadsheet Tool for Calculating Media Recipes Based on Ion-Specific Constraints. *PLOS ONE*, 11(11), e0166025. doi:10.1371/journal.pone.0166025

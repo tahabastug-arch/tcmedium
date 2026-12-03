@@ -1,0 +1,16 @@
+bibentry(
+  bibtype = "Manual",
+  header = "To cite 'tcmedium' in publications use:",
+  title = paste(
+    "tcmedium: Ion-Space Formulation and Stock Planning for",
+    "Plant Tissue Culture Media"
+  ),
+  author = person(
+    given = "Taha",
+    family = "Ba\u015ftu\u011f",
+    comment = c(ORCID = "0000-0002-2382-6302")
+  ),
+  year = "2026",
+  note = sprintf("R package version %s", meta$Version),
+  url = "https://github.com/tahabastug-arch/tcmedium"
+)

@@ -10,6 +10,14 @@ Reproducible ion-space formulation, hydrate conversion, linear-programming
 inverse salt optimization, plant growth regulator conversion, and
 precipitation-safe stock solution planning for plant tissue culture media.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/tahabastug-arch/tcmedium}
+  \item Report bugs at \url{https://github.com/tahabastug-arch/tcmedium/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Taha Baştuğ \email{tahabastug@protonmail.com} (\href{https://orcid.org/0000-0002-2382-6302}{ORCID})
 

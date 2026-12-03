@@ -1,6 +1,6 @@
 Package: tcmedium
 Title: Ion-Space Formulation and Stock Planning for Plant Tissue Culture Media
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R:
     person(
       given = "Taha",
@@ -9,13 +9,18 @@ Authors@R:
       role = c("aut", "cre"),
       comment = c(ORCID = "0000-0002-2382-6302")
     )
-Description: Provides reproducible ion-space formulation, salt-hydrate
-    conversion, linear-programming inverse salt formulation, plant growth
+Description: Reproducible ion-space formulation, salt-hydrate conversion,
+    linear-programming inverse salt optimization via 'lpSolve', plant growth
     regulator molar-mass conversion, and precipitation-safe stock solution
-    planning for plant tissue culture media. Includes verified chemical
-    reference tables for standard basal formulations (MS, B5, N6, WPM, and DKW)
-    with full offline operation.
+    planning for plant tissue culture media. Implements classical basal media
+    starting from Murashige and Skoog (1962)
+    <doi:10.1111/j.1399-3054.1962.tb08052.x> alongside ion-confounding and
+    inverse ion-space recipe modeling following Niedz (2016)
+    <doi:10.1371/journal.pone.0166025>, with verified offline chemical tables
+    for MS, B5, N6, WPM, and DKW media.
 License: MIT + file LICENSE
+URL: https://github.com/tahabastug-arch/tcmedium
+BugReports: https://github.com/tahabastug-arch/tcmedium/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
