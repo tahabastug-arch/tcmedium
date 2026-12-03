@@ -15,6 +15,9 @@
 - **Salt-Form-Aware PGR Conversion (`pgr_convert()`):** Converts between `mg/L`, `uM`, and `mM` using exact molecular weights for free vs K/Na salt forms (`IBA_free` vs `IBA_K`, `NAA_free` vs `NAA_K`, `IAA_free` vs `IAA_K`, `24D_free` vs `24D_Na`), reporting stock pipetting volumes, solvents, and sterilization guidance.
 - **Precipitation- and Solubility-Safe Stock Planning (`stock_plan()`):** Isolates incompatible `Ca2+` and `SO4^2-`/`H2PO4-` macro stocks, flags Fe:EDTA molar ratios and amber light protection, enforces a 70% 20 C aqueous solubility limit with automatic safe-factor recommendations, and separates heat-labile/filter-sterilized additives (`filter_0.22um`, `partial_loss`) for post-autoclave addition.
 - **Media Comparison & Bench Sheet Export (`compare_media()`, `export_bench_sheet()`):** Compares recipes in ion space (differences and fold changes) or salt space (automatic hydrate-family mismatch flags), and exports validated stock plans to `"markdown"`, `"csv"`, or `"text"` without leaving temporary files.
+- **Publication-Ready S3 `plot()` Methods:** Visualizes `tc_ion_profile`, `tc_lp_solution`, and `tc_comparison` objects using `ggplot2` when installed, with an automatic base `graphics` fallback (`engine = c("auto", "ggplot2", "base")`).
+- **Bilingual Materials & Methods Generator (`generate_methods_text()`):** Produces copy-ready English (`"en"`) and Turkish (`"tr"`) methods paragraphs directly from `tc_recipe`, `tc_ion_profile`, `tc_lp_solution`, and `tc_stock_plan` objects.
+- **Optional Interactive Shiny Interface (`run_app()`):** Provides a lightweight bilingual (EN/TR) 4-tab `shiny` UI for basal media and hydrate swaps, inverse LP solving, PGR/stock planning with bench-sheet downloads, and methods text generation.
 
 ## Installation
 
@@ -62,6 +65,12 @@ pgr_convert("IBA", 1, from = "mg/L", to = "uM", salt_form = "K",
             stock_conc = 1, stock_unit = "mg/mL", target_volume_ml = 1000)
 bench_md <- export_bench_sheet(plan, format = "markdown", include_notes = TRUE)
 cat(bench_md, "\n")
+
+# 5. Plot ion profiles / LP fits, generate EN/TR methods text, or launch the Shiny app
+plot(profile)
+cat(generate_methods_text(ms, lang = "en"), "\n")
+cat(generate_methods_text(ms, lang = "tr"), "\n")
+if (interactive()) run_app()
 ```
 
 For worked laboratory scenarios covering media comparisons, constrained LP formulation, PGR salt-form conversion, and bench sheet export, see `vignette("tcmedium-workflow", package = "tcmedium")`.
@@ -88,4 +97,4 @@ citation("tcmedium")
 
 ## Validation & License
 
-`tcmedium` v0.1.0 passes `R CMD check --as-cran` with **0 errors and 0 warnings** across **525 automated unit tests**, verifying inverse LP round-trip accuracy (`<= 7.11e-15 mM`) across all five standard basal media (`MS`, `B5`, `N6`, `WPM`, and `DKW`), molar-invariant hydrate conversions, and solubility-guarded stock planning. Released under the **GNU General Public License v3.0 (GPL >= 3)**.
+`tcmedium` v0.1.0 passes `R CMD check --as-cran` with **0 errors and 0 warnings** across **655 automated unit tests**, verifying inverse LP round-trip accuracy (`<= 7.11e-15 mM`) across all five standard basal media (`MS`, `B5`, `N6`, `WPM`, and `DKW`), molar-invariant hydrate conversions, solubility-guarded stock planning, S3 plotting, bilingual EN/TR methods text generation, and the optional Shiny app. Released under the **GNU General Public License v3.0 (GPL >= 3)**.

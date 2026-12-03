@@ -7,8 +7,10 @@
 \title{tcmedium: Ion-Space Formulation and Stock Planning for Plant Tissue Culture Media}
 \description{
 Reproducible ion-space formulation, hydrate conversion, linear-programming
-inverse salt optimization, plant growth regulator conversion, and
-precipitation-safe stock solution planning for plant tissue culture media.
+inverse salt optimization, plant growth regulator conversion,
+precipitation-safe stock solution planning, ion-profile plotting, bilingual
+(EN/TR) methods text generation, and an optional interactive Shiny app for
+plant tissue culture media.
 }
 \seealso{
 Useful links:

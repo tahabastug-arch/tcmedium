@@ -10,16 +10,13 @@ Local `R CMD check --no-manual --as-cran` results:
 
 * `checking CRAN incoming feasibility ... NOTE`:
   * This is a new release (`New submission`).
-  * `URL` / `BugReports` (`https://github.com/tahabastug-arch/tcmedium` and
-    `/issues`) returned HTTP 404 locally because the public GitHub repository
-    will be created in Phase 4 prior to CRAN submission (expected to clear once
-    published).
 * `checking for future file timestamps ... NOTE`:
   * `unable to verify current time` in the local macOS environment.
 * Note on domain terms and proper nouns in `DESCRIPTION` and documentation:
   `Murashige`, `Skoog`, `Gamborg`, `Kuniyuki`, `Niedz`, `Evens` (primary
   authors of classical tissue culture media and ion-confounding methods),
-  `chelate`, `mOsm` (milliosmoles), and `'lpSolve'` (CRAN package name).
+  `chelate`, `mOsm` (milliosmoles), `'lpSolve'`, and `'shiny'` (CRAN package
+  names).
 
 ## Downstream dependencies
 

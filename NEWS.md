@@ -10,7 +10,7 @@ solution planning in plant tissue culture.
   molecular weights, CAS checksums, and 20 C aqueous solubilities), 23 PGRs,
   vitamins, and organics (distinguishing free acid/base vs K/Na salt forms),
   and five classical basal media (`MS`, `B5`, `N6`, `WPM`, and `DKW`).
-- **Seven Exported Functions:**
+- **Core Formulation, Visualization, Reporting, and App Functions:**
   - `medium_recipe()`: Constructs reproducible `tc_recipe` objects with
     molar-invariant hydrate substitution, strength scaling, custom salt
     overrides, PGR additions, and sucrose.
@@ -30,6 +30,16 @@ solution planning in plant tissue culture.
     `"csv"`, or `"text"` without temporary files.
   - `compare_media()`: Compares two recipes in ion space (differences and fold
     changes) or salt space (with automatic hydrate-family mismatch flags).
+  - `plot()`: S3 plotting methods for `tc_ion_profile`, `tc_lp_solution`, and
+    `tc_comparison` with automatic `ggplot2` graphics and a zero-dependency
+    base `graphics` fallback (`engine = c("auto", "ggplot2", "base")`).
+  - `generate_methods_text()`: Generates publication-ready English (`"en"`)
+    and Turkish (`"tr"`) Materials and Methods prose directly from
+    `tc_recipe`, `tc_ion_profile`, `tc_lp_solution`, and `tc_stock_plan`
+    objects.
+  - `run_app()`: Launches an optional lightweight bilingual (EN/TR) `shiny`
+    application covering basal media and hydrates, inverse LP solving, PGR and
+    stock planning with bench-sheet export, and methods text generation.
 - **Documentation & Vignette:** Full `roxygen2` reference pages with S3
   `print()`, `summary()`, and `as.data.frame()` methods, plus an end-to-end
   workflow vignette (`vignette("tcmedium-workflow")`).

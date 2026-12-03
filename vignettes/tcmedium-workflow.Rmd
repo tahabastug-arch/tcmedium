@@ -353,7 +353,7 @@ knitr::kable(
 )
 ```
 
-### Exporting a bench sheet
+### Exporting a bench sheet, plotting, and generating methods text
 
 `export_bench_sheet()` renders the validated stock plan as Markdown, CSV, or
 plain text without writing temporary files:
@@ -361,6 +361,26 @@ plain text without writing temporary files:
 ```{r scenario3-export}
 md_sheet <- export_bench_sheet(plan_49x, format = "markdown", include_notes = TRUE)
 cat(paste(head(strsplit(md_sheet, "\n", fixed = TRUE)[[1]], 22), collapse = "\n"), "\n")
+```
+
+Built-in S3 `plot()` methods visualize ion profiles (`tc_ion_profile`), inverse
+LP fits (`tc_lp_solution`), and media comparisons (`tc_comparison`) using
+`ggplot2` when available and automatically falling back to base `graphics`
+otherwise:
+
+```{r scenario3-plot-methods, fig.alt = "Horizontal bar chart of the MS macro-ion profile with total nitrogen, NO3/NH4 ratio, and ionic strength summary."}
+plot(prof_swap)
+```
+
+Finally, `generate_methods_text()` compiles exact parameters from any
+`tc_recipe`, `tc_ion_profile`, `tc_lp_solution`, or `tc_stock_plan` object into
+copy-ready English (`lang = "en"`) or Turkish (`lang = "tr"`) Materials and
+Methods prose, and `run_app()` opens an optional bilingual interactive Shiny
+interface when `shiny` is installed:
+
+```{r scenario3-methods-text}
+cat(generate_methods_text(ms_swap, lang = "en"), "\n\n")
+cat(generate_methods_text(plan_49x, lang = "tr"), "\n")
 ```
 
 ---
